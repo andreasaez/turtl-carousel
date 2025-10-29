@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hatch USP Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Parafina:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", sans-serif;
+    background: #6FEE83;
+    color: #173D41;
+    overflow-x: hidden;
+    transition: background-color 0.6s ease-in-out;
+  }
+
+  .carousel-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .carousel-track {
+    display: flex;
+    transition: transform 1s ease-in-out;
+    position: absolute;
+    top: 0;
+  }
+
+  .card {
+    flex: 0 0 60%;
+    margin: 0 2%;
+    height: 60vh;
+    border-radius: 24px;
+    background-size: cover;
+    background-position: center;
+    transition: transform 1s ease-in-out, filter 0.8s ease-in-out, opacity 0.8s ease-in-out;
+  }
+
+  .card:not(.active) {
+    transform: scale(0.92);
+    filter: blur(3px);
+    opacity: 0.6;
+  }
+
+  .prompt-box {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.9);
+    padding: 2rem 2.5rem;
+    border-radius: 20px;
+    text-align: center;
+    width: 65%;
+    max-width: 680px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+
+  .prompt-text {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+    opacity: 0;
+    transition: opacity 0.6s ease-in-out;
+  }
+
+  .prompt-text.visible {
+    opacity: 1;
+  }
+
+  .cta-btn {
+    background: #173D41;
+    color: #6FEE83;
+    border: none;
+    padding: 0.9rem 1.8rem;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.3s ease-in-out;
+  }
+
+  .cta-btn:hover {
+    transform: scale(1.08);
+  }
+
+  .headline {
+    position: absolute;
+    top: 62%;
+    width: 100%;
+    text-align: center;
+    font-family: 'Parafina', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 1px;
+    color: #173D41;
+    text-transform: uppercase;
+    font-weight: 700;
+    z-index: 5;
+    line-height: 1.1;
+  }
+
+  .nav-controls {
+    position: absolute;
+    bottom: 3%;
+    right: 4%;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 20;
+  }
+
+  .nav-btn {
+    background: rgba(23, 61, 65, 0.25);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.6;
+  }
+
+  .nav-btn:hover {
+    background: rgba(23, 61, 65, 0.5);
+    transform: scale(1.05);
+    opacity: 1;
+  }
+
+  .nav-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: #6FEE83;
+  }
+
+  @media (max-width: 768px) {
+    .card { flex: 0 0 80%; height: 50vh; }
+    .prompt-box { width: 85%; padding: 1.5rem 2rem; top: 40%; }
+    .headline { font-size: 2.2rem; top: 68%; }
+    .nav-controls { bottom: 2%; right: 3%; }
+  }
+</style>
+</head>
+<body>
+  <div class="carousel-container">
+    <div class="carousel-track" id="carouselTrack">
+      <div class="card" style="background:#6FEE83"></div>
+      <div class="card" style="background:#FFE24B"></div>
+      <div class="card" style="background:#F9974C"></div>
+      <div class="card" style="background:#F24C4C"></div>
+      <div class="card" style="background:#D07EE6"></div>
+      <div class="card" style="background:#6F9BED"></div>
+    </div>
+
+    <div class="prompt-box" id="promptBox">
+      <div class="prompt-text" id="promptText">Hatch, personalize this guide for 30 target accounts before our SDRs reach out.</div>
+      <button class="cta-btn">Ask Hatch</button>
+    </div>
+
+    <div class="nav-controls">
+      <button class="nav-btn prev-btn" id="prevBtn" aria-label="Previous">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button class="nav-btn next-btn" id="nextBtn" aria-label="Next">
+        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+      </button>
+    </div>
+
+    <h1 class="headline">BRING YOUR CONTENT<br>INTO THE REVENUE ERA</h1>
+  </div>
+
+<script>
+  const track = document.getElementById('carouselTrack');
+  const cards = Array.from(track.children);
+  const promptText = document.getElementById('promptText');
+  const colors = ["#6FEE83","#FFE24B","#F9974C","#F24C4C","#D07EE6","#6F9BED","#FFA9E7"];
+  const messages = [
+    "Hatch, personalize this guide for 30 target accounts before our SDRs reach out.",
+    "Can you tell me which pages are causing drop-off in our product explainer?",
+    "Show me which content actually moves pipeline.",
+    "I need a personalized proposal for this enterprise buyer, with usage stats and pricing built in.",
+    "Show me which assets are influencing SQLs this quarter.",
+    "Hatch, check this case study against our brand tone and fix any off-brand phrasing."
+  ];
+  let index = 0;
+  let interval;
+
+  function updateCarousel() {
+    cards.forEach((card, i) => card.classList.remove('active'));
+    cards[index].classList.add('active');
+
+    const offsetPercent = -index * 64;
+    track.style.transform = `translateX(${offsetPercent}%)`;
+    document.body.style.backgroundColor = colors[index % colors.length];
+
+    promptText.classList.remove('visible');
+    setTimeout(() => {
+      promptText.textContent = messages[index];
+      promptText.classList.add('visible');
+    }, 300);
+  }
+
+  function nextCard() {
+    index = (index + 1) % cards.length;
+    updateCarousel();
+  }
+
+  function prevCard() {
+    index = (index - 1 + cards.length) % cards.length;
+    updateCarousel();
+  }
+
+  function startAutoRotate() {
+    interval = setInterval(nextCard, 4000);
+  }
+
+  function stopAutoRotate() {
+    clearInterval(interval);
+  }
+
+  document.querySelector('.carousel-container').addEventListener('mouseenter', stopAutoRotate);
+  document.querySelector('.carousel-container').addEventListener('mouseleave', startAutoRotate);
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopAutoRotate();
+    nextCard();
+  });
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopAutoRotate();
+    prevCard();
+  });
+
+  updateCarousel();
+  startAutoRotate();
+</script>
+</body>
+</html>
